@@ -1,0 +1,20 @@
+{
+  "name": "Holy Quran Reader",
+  "short_name": "Quran Reader",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fef3c7",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml"
+    }
+  ]
+}

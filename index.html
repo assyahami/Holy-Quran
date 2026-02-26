@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holy Quran Reader</title>
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.svg" />
+    <link rel="mask-icon" href="./safari-pinned-tab.svg" color="#0f766e" />
+    <link rel="manifest" href="./site.webmanifest" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                500: "#0f766e",
+                600: "#0b5e58"
+              }
+            }
+          }
+        }
+      };
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="h-screen overflow-hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-lime-50 text-slate-900">
+    <header class="mobile-topbar md:hidden fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-white/30 bg-brand-500 px-3 py-2 text-white">
+      <button id="sidebarToggle" class="icon-btn h-9 w-9 rounded-lg border border-white/40 bg-white/15" type="button" aria-label="Open controls">☰</button>
+      <div class="text-center leading-tight">
+        <strong class="font-display text-base">Holy Quran</strong>
+        <p class="text-xs opacity-90">Professional Reader</p>
+      </div>
+      <button id="mobilePlayToggle" class="icon-btn h-9 w-9 rounded-lg border border-white/40 bg-white/15" type="button" aria-label="Play or pause recitation">▶</button>
+    </header>
+
+    <div class="app-root h-full px-2 pb-2 pt-14 md:p-4">
+      <div class="app-shell grid h-full gap-3 md:grid-cols-[320px_minmax(0,1fr)]">
+        <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-40 flex w-[90vw] max-w-[340px] flex-col gap-3 bg-emerald-950 p-4 text-emerald-50 shadow-2xl md:static md:w-auto md:max-w-none md:rounded-2xl md:shadow-xl">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl">Holy Quran</h1>
+              <p class="muted mt-1 text-sm text-emerald-100/90">Recite, read, bookmark, and track pages.</p>
+            </div>
+            <button id="sidebarClose" class="icon-btn sidebar-close h-9 w-9 rounded-lg border border-white/40 bg-white/15" type="button" aria-label="Close controls">✕</button>
+          </div>
+
+          <section class="rounded-xl border border-white/15 bg-white/10 p-3">
+            <label class="mb-1 block text-sm font-semibold" for="surahSelect">Surah</label>
+            <select id="surahSelect" aria-label="Select Surah" class="mb-2 w-full rounded-lg border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-sm text-slate-900"></select>
+            <label class="mb-1 block text-sm font-semibold" for="translationSelect">Translation</label>
+            <select id="translationSelect" aria-label="Select Translation" class="w-full rounded-lg border border-emerald-200/70 bg-emerald-50 px-3 py-2 text-sm text-slate-900">
+              <option value="en">English</option>
+              <option value="ta">Tamil</option>
+            </select>
+          </section>
+
+          <section class="rounded-xl border border-white/15 bg-white/10 p-3">
+            <div class="sidebar-actions">
+              <button id="playFromStart" class="btn rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-600" type="button">Play Surah</button>
+              <button id="pauseAudio" class="btn btn-ghost rounded-lg border border-white/40 px-3 py-2 text-sm font-semibold text-white" type="button">Pause</button>
+            </div>
+            <div class="mt-2">
+              <h2 class="font-display text-base">Now Playing</h2>
+              <p id="playingStatus" class="muted mt-1 text-sm text-emerald-100/90">Nothing is playing.</p>
+            </div>
+          </section>
+
+          <section class="rounded-xl border border-white/15 bg-white/10 p-3">
+            <div class="row-space mb-2 flex items-center justify-between">
+              <h2 class="font-display text-base">Bookmarks</h2>
+              <button id="clearBookmarks" class="link-btn text-sm font-semibold text-emerald-200" type="button">Clear</button>
+            </div>
+            <ul id="bookmarksList" class="max-h-[44vh] space-y-2 overflow-auto pr-1"></ul>
+          </section>
+        </aside>
+
+        <main class="reader flex min-h-0 flex-col gap-3 overflow-hidden rounded-2xl border border-white/80 bg-white/70 p-3 shadow-xl backdrop-blur-md md:p-4">
+          <header class="reader-top flex flex-col items-start justify-between gap-2 md:flex-row md:items-center">
+            <section class="tabs inline-flex rounded-xl border border-emerald-200 bg-white p-1">
+              <button id="tabStudy" class="tab-btn active rounded-lg px-4 py-2 text-sm font-semibold text-slate-700" type="button">Study</button>
+              <button id="tabMushaf" class="tab-btn rounded-lg px-4 py-2 text-sm font-semibold text-slate-700" type="button">Mushaf (Arabic)</button>
+            </section>
+            <p class="shortcut-hint text-xs text-slate-500 md:text-sm">Shortcuts: Left/Right page, Space play/pause, B bookmark.</p>
+          </header>
+
+          <section id="studyView" class="view active min-h-0 flex-1 flex-col gap-3">
+            <header class="reader-header flex flex-col items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-white p-3 md:flex-row md:items-center">
+              <div>
+                <p class="kicker text-xs uppercase tracking-[0.14em] text-slate-500">Study Mode</p>
+                <h2 id="surahTitle" class="font-display text-lg">Loading…</h2>
+                <p id="readProgress" class="progress-note mt-1 text-sm text-slate-500"></p>
+              </div>
+              <div class="header-actions flex flex-wrap gap-2">
+                <button id="toggleRead" class="btn btn-ghost rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700" type="button">Mark Page Read</button>
+                <button id="bookmarkPage" class="btn rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-600" type="button">Bookmark Page</button>
+              </div>
+            </header>
+
+            <section class="book-wrapper grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] gap-2 md:gap-3">
+              <button id="prevPage" class="page-nav my-auto h-10 w-10 rounded-full border border-slate-300 bg-white text-slate-800 disabled:opacity-45" type="button" aria-label="Previous page">◀</button>
+              <article id="bookPage" class="book-page min-h-0 h-full overflow-y-auto rounded-xl border border-emerald-200 bg-gradient-to-br from-white to-amber-50 p-3"></article>
+              <button id="nextPage" class="page-nav my-auto h-10 w-10 rounded-full border border-slate-300 bg-white text-slate-800 disabled:opacity-45" type="button" aria-label="Next page">▶</button>
+            </section>
+
+            <footer class="pager rounded-xl border border-emerald-200 bg-white p-3">
+              <input id="pageRange" type="range" min="1" value="1" class="w-full accent-brand-500" />
+              <p id="pageIndicator" class="mt-2 text-sm font-semibold text-slate-600">Page 1 / 1</p>
+            </footer>
+          </section>
+
+          <section id="mushafView" class="view min-h-0 flex-1 flex-col gap-3">
+            <div class="mushaf-stage mx-auto flex min-h-0 w-full max-w-[1260px] flex-1 flex-col gap-3">
+              <header class="mushaf-head flex items-center justify-between rounded-xl bg-white/90 px-4 py-2">
+                <div>
+                  <p class="text-xs uppercase tracking-[0.16em] text-slate-500">Mushaf</p>
+                  <h2 class="font-display text-lg text-slate-800">Pure Arabic Focus View</h2>
+                </div>
+                <p id="mushafIndicator" class="text-sm font-semibold text-slate-600">Page 1 / 604</p>
+              </header>
+
+              <section class="mushaf-canvas grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] gap-3 rounded-2xl bg-slate-100 p-3 shadow-inner">
+                <button id="mushafPrev" class="page-nav mushaf-arrow my-auto h-12 w-12 rounded-full border border-slate-300 bg-white text-slate-700 disabled:opacity-45" type="button" aria-label="Previous spread">◀</button>
+                <div class="mushaf-spread grid min-h-0 grid-cols-1 gap-3 xl:grid-cols-2">
+                  <article id="mushafLeft" class="mushaf-page min-h-0 h-full overflow-hidden rounded-xl border-[7px] border-emerald-700 bg-[#f8fff8] p-4"></article>
+                  <article id="mushafRight" class="mushaf-page min-h-0 h-full overflow-hidden rounded-xl border-[7px] border-emerald-700 bg-[#f8fff8] p-4"></article>
+                </div>
+                <button id="mushafNext" class="page-nav mushaf-arrow my-auto h-12 w-12 rounded-full border border-slate-300 bg-white text-slate-700 disabled:opacity-45" type="button" aria-label="Next spread">▶</button>
+              </section>
+
+              <footer class="mushaf-controls rounded-xl bg-white/95 px-4 py-3">
+                <div class="grid gap-2 md:grid-cols-[1fr_auto]">
+                  <input id="mushafRange" type="range" min="1" max="604" step="1" value="1" class="w-full accent-brand-500" />
+                  <div class="jump-wrap flex gap-2">
+                    <input id="mushafJump" type="number" min="1" max="604" placeholder="Page" aria-label="Jump to Mushaf page" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+                    <button id="mushafJumpBtn" class="btn btn-small rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-600" type="button">Go</button>
+                  </div>
+                </div>
+              </footer>
+
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="sidebarOverlay" class="sidebar-overlay fixed inset-0 z-20 bg-slate-900/50" hidden></div>
+    <div id="toast" class="toast fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-lg bg-slate-900 px-4 py-2 text-sm text-white opacity-0 shadow-xl" role="status" aria-live="polite"></div>
+    <audio id="audioPlayer"></audio>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
